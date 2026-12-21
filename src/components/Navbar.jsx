@@ -1,4 +1,4 @@
-
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 
@@ -14,10 +14,8 @@ function Navbar() {
   return (
     <nav className="sticky top-0 z-50 border-b border-slate-200 bg-white shadow-sm">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 md:px-6">
-
         {/* Logo dan Identitas */}
         <a href="#beranda" className="flex items-center gap-3">
-
           {/* Logo Sekolah */}
           <img
             src="/images/logo-sekolah.jpg"
@@ -60,12 +58,12 @@ function Navbar() {
         </div>
 
         {/* Tombol Login */}
-        <a
-          href="#login"
-          className="hidden rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-600 md:inline-flex"
+        <Link
+          to="/login"
+          className="rounded-lg bg-blue-900 px-5 py-2 text-white transition hover:bg-blue-800"
         >
           Login
-        </a>
+        </Link>
 
         {/* Tombol Menu Mobile */}
         <button
