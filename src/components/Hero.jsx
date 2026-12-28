@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 const slides = [
@@ -89,13 +90,13 @@ function Hero() {
           </p>
 
           <div className="mt-9 flex flex-wrap gap-4">
-            <a
-              href="#login"
+            <Link
+              to="/login"
               className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-4 font-semibold text-white transition hover:bg-blue-500 shadow-lg shadow-blue-600/30"
             >
               Masuk ke Sistem
               <ArrowRight size={19} />
-            </a>
+            </Link>
 
             <a
               href="#tentang"

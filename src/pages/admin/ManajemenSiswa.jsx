@@ -1,5 +1,5 @@
-
 import { useMemo, useState } from "react";
+import { useOutletContext } from "react-router-dom";
 import {
   Plus,
   UserCheck,
@@ -13,57 +13,24 @@ import {
   KeyRound,
   Save,
   AlertTriangle,
+  FileDown,
 } from "lucide-react";
 
-const initialStudents = [
-  {
-    id: 1,
-    nis: "2024001",
-    name: "Ahmad Fauzi",
-    gender: "Laki-laki",
-    className: "X TAV 1",
-    address: "Ujung Gading",
-    accountStatus: "Aktif",
-  },
-  {
-    id: 2,
-    nis: "2024002",
-    name: "Siti Aisyah",
-    gender: "Perempuan",
-    className: "X TAV 1",
-    address: "Lembah Melintang",
-    accountStatus: "Aktif",
-  },
-  {
-    id: 3,
-    nis: "2023001",
-    name: "Budi Santoso",
-    gender: "Laki-laki",
-    className: "XI TAV 1",
-    address: "Air Bangis",
-    accountStatus: "Aktif",
-  },
-  {
-    id: 4,
-    nis: "2023002",
-    name: "Dewi Lestari",
-    gender: "Perempuan",
-    className: "XI TAV 1",
-    address: "Ujung Gading",
-    accountStatus: "Aktif",
-  },
-  {
-    id: 5,
-    nis: "2022001",
-    name: "Andi Saputra",
-    gender: "Laki-laki",
-    className: "XII TAV 1",
-    address: "Koto Sawah",
-    accountStatus: "Aktif",
-  },
-];
+import { z } from "zod";
+import Notice from "../../components/Notice";
+import AdminDialog from "../../components/admin/AdminDialog";
+import ActionButton from "../../components/admin/buttons/ActionButton";
+import ActionGroup from "../../components/admin/buttons/ActionGroup";
 
 const classOptions = ["X TAV 1", "XI TAV 1", "XII TAV 1"];
+
+const formSchema = z.object({
+  nis: z.string().trim().regex(/^\d+$/, "NIS harus berisi angka."),
+  name: z.string().trim().min(1, "Nama wajib diisi."),
+  gender: z.enum(["Laki-laki", "Perempuan"], { error: "Pilih jenis kelamin." }),
+  className: z.enum(classOptions, { error: "Pilih kelas." }),
+  address: z.string().trim().min(1, "Alamat wajib diisi."),
+});
 
 const emptyForm = {
   nis: "",
@@ -75,7 +42,7 @@ const emptyForm = {
 };
 
 function ManajemenSiswa() {
-  const [students, setStudents] = useState(initialStudents);
+  const { students, setStudents } = useOutletContext();
   const [search, setSearch] = useState("");
   const [selectedClass, setSelectedClass] = useState("Semua Kelas");
 
@@ -84,7 +51,8 @@ function ManajemenSiswa() {
   const [selectedStudent, setSelectedStudent] = useState(null);
 
   const [form, setForm] = useState(emptyForm);
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState({});
+  const [notice, setNotice] = useState("");
 
   const [newPassword, setNewPassword] = useState("");
   const [pendingAction, setPendingAction] = useState(null);
@@ -160,7 +128,7 @@ function ManajemenSiswa() {
     setModalMode("add");
     setSelectedStudent(null);
     setForm(emptyForm);
-    setError("");
+    setErrors({});
     setShowModal(true);
   };
 
@@ -178,7 +146,7 @@ function ManajemenSiswa() {
       password: "",
     });
 
-    setError("");
+    setErrors({});
     setShowModal(true);
   };
 
@@ -194,65 +162,41 @@ function ManajemenSiswa() {
     setShowModal(false);
     setSelectedStudent(null);
     setForm(emptyForm);
-    setError("");
+    setErrors({});
+    setNewPassword("");
   };
 
   // Simpan tambah atau edit
   const handleSubmit = (e) => {
     e.preventDefault();
-    setError("");
-
-    const cleanNis = form.nis.trim();
-
-    const nisExists = students.some(
-      (student) =>
-        student.nis === cleanNis &&
-        student.id !== selectedStudent?.id
+    const isAdding = modalMode === "add";
+    const result = formSchema.safeParse(form);
+    const nextErrors = result.success ? {} : Object.fromEntries(
+      result.error.issues.map((issue) => [issue.path[0], issue.message])
     );
 
-    if (nisExists) {
-      setError("NIS sudah digunakan. Silakan masukkan NIS lain.");
+    if (!nextErrors.nis && students.some(
+      (item) => item.nis === form.nis.trim() && item.id !== selectedStudent?.id
+    )) {
+      nextErrors.nis = "NIS sudah digunakan.";
+    }
+    if (isAdding && form.password.length < 8) {
+      nextErrors.password = "Password awal minimal 8 karakter.";
+    }
+    if (!result.success || Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
       return;
     }
 
-    if (modalMode === "add") {
-      if (form.password.length < 8) {
-        setError("Password awal minimal 8 karakter.");
-        return;
-      }
-
-      const newStudent = {
-        id: Date.now(),
-        nis: cleanNis,
-        name: form.name.trim(),
-        gender: form.gender,
-        className: form.className,
-        address: form.address.trim(),
-        accountStatus: "Aktif",
-      };
-
-      setStudents((prev) => [...prev, newStudent]);
-
-      alert(
-        `Data siswa ${newStudent.name} berhasil ditambahkan. Akun dengan NIS ${newStudent.nis} disiapkan pada simulasi.`
-      );
+    if (isAdding) {
+      const record = { id: `student-${result.data.nis}`, ...result.data, accountStatus: "Aktif" };
+      setStudents((previous) => [...previous, record]);
     } else {
-      setStudents((prev) =>
-        prev.map((student) =>
-          student.id === selectedStudent.id
-            ? {
-                ...student,
-                nis: cleanNis,
-                name: form.name.trim(),
-                gender: form.gender,
-                className: form.className,
-                address: form.address.trim(),
-              }
-            : student
-        )
-      );
+      setStudents((previous) => previous.map((item) =>
+        item.id === selectedStudent.id ? { ...item, ...result.data } : item
+      ));
     }
-
+    setNotice(isAdding ? "Data siswa ditambahkan pada demo." : "Data siswa diperbarui pada demo.");
     closeModal();
   };
 
@@ -260,7 +204,7 @@ function ManajemenSiswa() {
   const handleResetPassword = (student) => {
     setSelectedStudent(student);
     setNewPassword("");
-    setError("");
+    setErrors({});
     setModalMode("reset");
     setShowModal(true);
   };
@@ -270,16 +214,33 @@ function ManajemenSiswa() {
     e.preventDefault();
 
     if (newPassword.length < 8) {
-      setError("Password baru minimal 8 karakter.");
+      setErrors({ newPassword: "Password baru minimal 8 karakter." });
       return;
     }
 
-    alert(
-      `Simulasi berhasil: Password siswa ${selectedStudent.name} telah diatur ulang.`
-    );
-
+    setNotice("Simulasi reset selesai. Password tidak disimpan atau diubah.");
     closeModal();
-    setNewPassword("");
+  };
+
+  const handleExport = async () => {
+    try {
+      const { utils, writeFile } = await import("xlsx");
+      const rows = filteredStudents.map(({ nis, name, gender, className, address, accountStatus }) => ({
+        NIS: nis,
+        "Nama Siswa": name,
+        "Jenis Kelamin": gender,
+        Kelas: className,
+        Alamat: address,
+        Status: accountStatus,
+      }));
+      const worksheet = utils.json_to_sheet(rows);
+      const workbook = utils.book_new();
+      utils.book_append_sheet(workbook, worksheet, "Data Siswa");
+      writeFile(workbook, "data-siswa.xlsx");
+      setNotice("Unduhan Excel untuk data siswa yang ditampilkan dimulai.");
+    } catch {
+      setNotice("Ekspor Excel gagal. Coba lagi.");
+    }
   };
 
   // Membuka konfirmasi nonaktifkan / aktifkan
@@ -304,7 +265,22 @@ function ManajemenSiswa() {
       )
     );
 
+    setNotice(`Status siswa di demo menjadi ${newStatus}.`);
     setPendingAction(null);
+  };
+
+  const renderActions = (student, mobile = false) => {
+    const isActive = student.accountStatus === "Aktif";
+    const statusTitle = isActive ? "Nonaktifkan akun" : "Aktifkan akun";
+
+    return (
+      <ActionGroup mobile={mobile} className={mobile ? "mt-3 border-t border-slate-100 pt-2" : ""}>
+        <ActionButton icon={Eye} title="Detail siswa" label={`Detail ${student.name}`} onClick={() => handleDetail(student)} />
+        <ActionButton icon={Pencil} title="Edit siswa" label={`Edit ${student.name}`} variant="edit" onClick={() => handleEdit(student)} />
+        <ActionButton icon={KeyRound} title="Reset password" label={`Reset password ${student.name}`} variant="info" onClick={() => handleResetPassword(student)} />
+        <ActionButton icon={isActive ? UserX : UserRoundCheck} title={statusTitle} label={`${statusTitle} ${student.name}`} variant={isActive ? "deactivate" : "activate"} onClick={() => handleToggleStatus(student)} />
+      </ActionGroup>
+    );
   };
 
   return (
@@ -320,41 +296,58 @@ function ManajemenSiswa() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleAdd}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800"
-        >
-          <Plus size={18} />
-          Tambah Siswa
-        </button>
+        <div className="flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={handleExport}
+            disabled={filteredStudents.length === 0}
+            aria-label="Export data siswa ke Excel"
+            title="Export Excel"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-blue-200 bg-white text-blue-800 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50 sm:h-auto sm:w-auto sm:gap-2 sm:px-4 sm:py-3 sm:text-sm sm:font-semibold"
+          >
+            <FileDown size={18} />
+            <span className="hidden sm:inline">Export Excel</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleAdd}
+            aria-label="Tambah siswa"
+            title="Tambah siswa"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-blue-900 text-sm font-semibold text-white transition hover:bg-blue-800 sm:h-auto sm:w-auto sm:gap-2 sm:px-5 sm:py-3"
+          >
+            <Plus size={18} />
+            <span className="hidden sm:inline">Tambah Siswa</span>
+          </button>
+        </div>
       </div>
 
+      <Notice message={notice} onDismiss={() => setNotice("")} />
+
       {/* Statistik */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
         {statCards.map(
           ({ title, value, description, Icon, cardClass, iconWrapClass, valueClass }) => (
             <div
               key={title}
-              className={`rounded-xl border p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${cardClass}`}
+              className={`flex min-w-0 flex-col rounded-xl border p-2.5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-5 ${cardClass}`}
             >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-sm font-medium text-slate-600">
+              <div className="flex items-start justify-between gap-1 sm:gap-3">
+                <div className="min-w-0">
+                  <p className="break-words text-[11px] font-medium leading-tight text-slate-600 sm:text-sm">
                     {title}
                   </p>
-                  <h3 className={`mt-2 text-3xl font-bold ${valueClass}`}>
+                  <h3 className={`mt-1 text-xl font-bold tabular-nums sm:mt-2 sm:text-3xl ${valueClass}`}>
                     {value}
                   </h3>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-0.5 break-words text-[10px] leading-tight text-slate-500 sm:mt-1 sm:text-xs">
                     {description}
                   </p>
                 </div>
 
                 <span
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconWrapClass}`}
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg sm:h-11 sm:w-11 ${iconWrapClass}`}
                 >
-                  <Icon size={21} />
+                  <Icon size={16} className="sm:w-[21px] sm:h-[21px]" />
                 </span>
               </div>
             </div>
@@ -370,8 +363,8 @@ function ManajemenSiswa() {
             Informasi siswa yang terdaftar dalam sistem.
           </p>
 
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-            <div className="relative w-full sm:max-w-sm">
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+            <div className="relative w-full">
               <Search
                 size={18}
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
@@ -380,15 +373,17 @@ function ManajemenSiswa() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                aria-label="Cari nama atau NIS siswa"
                 placeholder="Cari nama atau NIS siswa..."
                 className="w-full rounded-lg border border-slate-300 py-3 pl-10 pr-4 text-sm outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-100"
               />
             </div>
 
             <select
+              aria-label="Filter kelas siswa"
               value={selectedClass}
               onChange={(e) => setSelectedClass(e.target.value)}
-              className="rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-700"
+              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-700 sm:w-52"
             >
               <option value="Semua Kelas">Semua Kelas</option>
               {classOptions.map((className) => (
@@ -400,8 +395,8 @@ function ManajemenSiswa() {
           </div>
         </div>
 
-        {/* Isi tabel */}
-        <div className="overflow-x-auto">
+        {/* Tabel desktop */}
+        <div className="hidden overflow-x-auto sm:block">
           <table className="w-full min-w-[900px] text-left text-sm">
             <thead className="bg-slate-50 text-slate-600">
               <tr>
@@ -452,57 +447,7 @@ function ManajemenSiswa() {
                     </td>
 
                     {/* Tombol aksi */}
-                    <td className="px-5 py-4">
-                      <div className="flex items-center justify-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleDetail(student)}
-                          title="Detail siswa"
-                          className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-blue-700"
-                        >
-                          <Eye size={17} />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleEdit(student)}
-                          title="Edit siswa"
-                          className="rounded-lg p-2 text-blue-700 transition hover:bg-blue-50"
-                        >
-                          <Pencil size={17} />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleResetPassword(student)}
-                          title="Reset password"
-                          className="rounded-lg p-2 text-sky-700 transition hover:bg-sky-50"
-                        >
-                          <KeyRound size={17} />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleToggleStatus(student)}
-                          title={
-                            student.accountStatus === "Aktif"
-                              ? "Nonaktifkan akun"
-                              : "Aktifkan akun"
-                          }
-                          className={`rounded-lg p-2 transition ${
-                            student.accountStatus === "Aktif"
-                              ? "text-red-600 hover:bg-red-50"
-                              : "text-blue-700 hover:bg-blue-50"
-                          }`}
-                        >
-                          {student.accountStatus === "Aktif" ? (
-                            <UserX size={17} />
-                          ) : (
-                            <UserRoundCheck size={17} />
-                          )}
-                        </button>
-                      </div>
-                    </td>
+                    <td className="px-5 py-4">{renderActions(student)}</td>
                   </tr>
                 ))
               ) : (
@@ -519,6 +464,38 @@ function ManajemenSiswa() {
           </table>
         </div>
 
+        {/* Kartu siswa mobile */}
+        <div className="space-y-3 p-3 sm:hidden">
+          {filteredStudents.length > 0 ? (
+            filteredStudents.map((student) => (
+              <article key={student.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h4 className="break-words font-semibold text-slate-900">{student.name}</h4>
+                    <p className="mt-1 text-sm text-slate-500">NIS {student.nis}</p>
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${student.accountStatus === "Aktif" ? "bg-blue-50 text-blue-700" : "bg-slate-100 text-slate-600"}`}>
+                    {student.accountStatus}
+                  </span>
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-sm">
+                  <div>
+                    <p className="text-xs text-slate-500">Kelas</p>
+                    <p className="mt-0.5 font-medium text-slate-800">{student.className}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-slate-500">Jenis kelamin</p>
+                    <p className="mt-0.5 font-medium text-slate-800">{student.gender}</p>
+                  </div>
+                </div>
+                {renderActions(student, true)}
+              </article>
+            ))
+          ) : (
+            <p className="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">Data siswa tidak ditemukan.</p>
+          )}
+        </div>
+
         <div className="border-t border-slate-200 px-5 py-4 text-sm text-slate-500">
           Menampilkan {filteredStudents.length} dari {students.length} siswa.
         </div>
@@ -526,17 +503,12 @@ function ManajemenSiswa() {
 
       {/* Modal Tambah / Edit / Detail */}
       {showModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) closeModal();
-          }}
-        >
+        <AdminDialog onClose={closeModal} titleId="student-modal-title" className="max-w-2xl">
           <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl">
             {/* Header modal */}
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white p-5">
               <div>
-                <h3 className="text-lg font-bold text-blue-950">
+                <h3 id="student-modal-title" className="text-lg font-bold text-blue-950">
                   {modalMode === "add"
                     ? "Tambah Siswa"
                     : modalMode === "edit"
@@ -548,12 +520,12 @@ function ManajemenSiswa() {
 
                 <p className="mt-1 text-sm text-slate-500">
                   {modalMode === "add"
-                    ? "Isi data siswa dan buat akun login."
+                    ? "Isi data siswa untuk simulasi."
                     : modalMode === "edit"
                     ? "Perbarui informasi data siswa."
                     : modalMode === "detail"
                     ? "Informasi lengkap siswa."
-                    : "Buat password baru untuk akun siswa."}
+                    : "Coba alur reset password tanpa mengubah akun."}
                 </p>
               </div>
 
@@ -617,40 +589,49 @@ function ManajemenSiswa() {
 
             {/* Form tambah dan edit */}
             {(modalMode === "add" || modalMode === "edit") && (
-              <form onSubmit={handleSubmit} className="space-y-5 p-5 sm:p-6">
+              <form noValidate onSubmit={handleSubmit} className="space-y-5 p-5 sm:p-6">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                    <label htmlFor="siswa-nis" className="mb-2 block text-sm font-semibold text-slate-700">
                       NIS
                     </label>
                     <input
+                      id="siswa-nis"
                       name="nis"
+                      aria-invalid={Boolean(errors.nis)}
+                      aria-describedby={errors.nis ? "siswa-nis-error" : undefined}
+                      inputMode="numeric"
                       value={form.nis}
                       onChange={handleChange}
                       required
                       placeholder="Masukkan NIS"
                       className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-100"
                     />
+                    {errors.nis && <p id="siswa-nis-error" role="alert" className="mt-1 text-sm text-red-700">{errors.nis}</p>}
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                    <label htmlFor="siswa-name" className="mb-2 block text-sm font-semibold text-slate-700">
                       Nama Lengkap
                     </label>
                     <input
+                      id="siswa-name"
                       name="name"
+                      aria-invalid={Boolean(errors.name)}
+                      aria-describedby={errors.name ? "siswa-name-error" : undefined}
                       value={form.name}
                       onChange={handleChange}
                       required
                       placeholder="Masukkan nama siswa"
                       className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-100"
                     />
+                    {errors.name && <p id="siswa-name-error" role="alert" className="mt-1 text-sm text-red-700">{errors.name}</p>}
                   </div>
 
-                  <div className="sm:col-span-2">
-                    <label className="mb-3 block text-sm font-semibold text-slate-700">
+                  <fieldset className="sm:col-span-2">
+                    <legend className="mb-3 block text-sm font-semibold text-slate-700">
                       Jenis Kelamin
-                    </label>
+                    </legend>
 
                     <div className="flex flex-wrap gap-4">
                       {["Laki-laki", "Perempuan"].map((gender) => (
@@ -665,6 +646,8 @@ function ManajemenSiswa() {
                           <input
                             type="radio"
                             name="gender"
+                          aria-invalid={Boolean(errors.gender)}
+                          aria-describedby={errors.gender ? "siswa-gender-error" : undefined}
                             value={gender}
                             checked={form.gender === gender}
                             onChange={handleChange}
@@ -677,14 +660,18 @@ function ManajemenSiswa() {
                         </label>
                       ))}
                     </div>
-                  </div>
+                    {errors.gender && <p id="siswa-gender-error" role="alert" className="mt-1 text-sm text-red-700">{errors.gender}</p>}
+                  </fieldset>
 
                   <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                    <label htmlFor="siswa-className" className="mb-2 block text-sm font-semibold text-slate-700">
                       Kelas
                     </label>
                     <select
+                      id="siswa-className"
                       name="className"
+                      aria-invalid={Boolean(errors.className)}
+                      aria-describedby={errors.className ? "siswa-className-error" : undefined}
                       value={form.className}
                       onChange={handleChange}
                       required
@@ -697,14 +684,18 @@ function ManajemenSiswa() {
                         </option>
                       ))}
                     </select>
+                    {errors.className && <p id="siswa-className-error" role="alert" className="mt-1 text-sm text-red-700">{errors.className}</p>}
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                    <label htmlFor="siswa-address" className="mb-2 block text-sm font-semibold text-slate-700">
                       Alamat
                     </label>
                     <textarea
+                      id="siswa-address"
                       name="address"
+                      aria-invalid={Boolean(errors.address)}
+                      aria-describedby={errors.address ? "siswa-address-error" : undefined}
                       value={form.address}
                       onChange={handleChange}
                       required
@@ -712,16 +703,20 @@ function ManajemenSiswa() {
                       placeholder="Masukkan alamat siswa"
                       className="w-full resize-none rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-700"
                     />
+                    {errors.address && <p id="siswa-address-error" role="alert" className="mt-1 text-sm text-red-700">{errors.address}</p>}
                   </div>
 
                   {modalMode === "add" && (
                     <div className="sm:col-span-2">
-                      <label className="mb-2 block text-sm font-semibold text-slate-700">
+                      <label htmlFor="siswa-password" className="mb-2 block text-sm font-semibold text-slate-700">
                         Password Awal
                       </label>
                       <input
                         type="password"
+                        id="siswa-password"
                         name="password"
+                        aria-invalid={Boolean(errors.password)}
+                        aria-describedby={errors.password ? "siswa-password-error" : undefined}
                         value={form.password}
                         onChange={handleChange}
                         required
@@ -730,18 +725,13 @@ function ManajemenSiswa() {
                         placeholder="Minimal 8 karakter"
                         className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-700"
                       />
+                      {errors.password && <p id="siswa-password-error" role="alert" className="mt-1 text-sm text-red-700">{errors.password}</p>}
                       <p className="mt-1 text-xs text-slate-500">
-                        Password digunakan siswa untuk login pertama kali.
+                        Gunakan password contoh. Data ini tidak disimpan.
                       </p>
                     </div>
                   )}
                 </div>
-
-                {error && (
-                  <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-                    {error}
-                  </p>
-                )}
 
                 <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
                   <button
@@ -765,7 +755,7 @@ function ManajemenSiswa() {
 
             {/* Form reset password */}
             {modalMode === "reset" && selectedStudent && (
-              <form onSubmit={submitResetPassword} className="space-y-5 p-5 sm:p-6">
+              <form noValidate onSubmit={submitResetPassword} className="space-y-5 p-5 sm:p-6">
                 <div className="rounded-lg bg-blue-50 p-4">
                   <p className="text-sm text-slate-600">
                     Reset password untuk:
@@ -779,12 +769,15 @@ function ManajemenSiswa() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label htmlFor="siswa-newPassword" className="mb-2 block text-sm font-semibold text-slate-700">
                     Password Baru
                   </label>
                   <input
                     type="password"
+                    id="siswa-newPassword"
                     value={newPassword}
+                    aria-invalid={Boolean(errors.newPassword)}
+                    aria-describedby={errors.newPassword ? "siswa-newPassword-error" : undefined}
                     onChange={(e) => setNewPassword(e.target.value)}
                     minLength="8"
                     required
@@ -792,16 +785,11 @@ function ManajemenSiswa() {
                     placeholder="Masukkan password baru"
                     className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-700"
                   />
+                  {errors.newPassword && <p id="siswa-newPassword-error" role="alert" className="mt-1 text-sm text-red-700">{errors.newPassword}</p>}
                   <p className="mt-1 text-xs text-slate-500">
                     Minimal 8 karakter.
                   </p>
                 </div>
-
-                {error && (
-                  <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-                    {error}
-                  </p>
-                )}
 
                 <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
                   <button
@@ -823,18 +811,22 @@ function ManajemenSiswa() {
               </form>
             )}
           </div>
-        </div>
+        </AdminDialog>
       )}
 
       {/* Konfirmasi aktif / nonaktif */}
       {pendingAction && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+        <AdminDialog
+          onClose={() => setPendingAction(null)}
+          titleId="student-status-title"
+          className="max-w-md p-5 sm:p-6"
+        >
+          <div>
             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600">
               <AlertTriangle size={24} />
             </div>
 
-            <h3 className="text-lg font-bold text-slate-800">
+            <h3 id="student-status-title" className="text-lg font-bold text-slate-800">
               {pendingAction.accountStatus === "Aktif"
                 ? "Nonaktifkan Akun Siswa?"
                 : "Aktifkan Kembali Akun?"}
@@ -842,7 +834,7 @@ function ManajemenSiswa() {
 
             <p className="mt-2 text-sm leading-relaxed text-slate-500">
               {pendingAction.accountStatus === "Aktif"
-                ? `Akun ${pendingAction.name} akan dinonaktifkan dan tidak dapat digunakan untuk login.`
+                ? `Akun ${pendingAction.name} akan ditandai nonaktif pada demo.`
                 : `Akun ${pendingAction.name} akan diaktifkan kembali.`}
             </p>
 
@@ -864,7 +856,7 @@ function ManajemenSiswa() {
               </button>
             </div>
           </div>
-        </div>
+        </AdminDialog>
       )}
     </div>
   );

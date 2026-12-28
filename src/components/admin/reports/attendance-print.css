@@ -1,0 +1,54 @@
+@media screen {
+  .attendance-print-document { display: none; }
+}
+
+@media print {
+  @page attendance-landscape {
+    size: A4 landscape;
+    margin: 13mm;
+    @bottom-right { content: "Halaman " counter(page); }
+  }
+  @page attendance-portrait {
+    size: A4 portrait;
+    margin: 13mm;
+    @bottom-right { content: "Halaman " counter(page); }
+  }
+
+  body.attendance-report-page { margin: 0; background: white; overflow: visible !important; }
+  .attendance-report-page .attendance-report-screen,
+  .attendance-report-page #root > div > :not(div),
+  .attendance-report-page #root > div > div > :not(main) { display: none !important; }
+  .attendance-report-page #root > div,
+  .attendance-report-page #root > div > div,
+  .attendance-report-page #root main { display: block; min-height: 0; padding: 0; background: white; }
+  .attendance-print-document {
+    page: attendance-landscape;
+    font: 9pt/1.35 Arial, sans-serif;
+    color: #172554;
+    overflow-wrap: anywhere;
+  }
+  .report-print-kelas { page: attendance-portrait; }
+  .report-print-header {
+    display: grid;
+    grid-template-columns: 18mm 1fr 18mm;
+    align-items: start;
+    gap: 4mm;
+    text-align: center;
+    border-bottom: 1mm solid #172554;
+    padding-bottom: 3mm;
+  }
+  .report-print-header img { width: 18mm; height: 18mm; object-fit: contain; }
+  .report-print-header h1 { font-size: 15pt; font-weight: bold; }
+  .report-print-header h2 { font-size: 12pt; font-weight: bold; margin-top: 2mm; }
+  .report-print-filters, .report-print-summary { margin: 3mm 0; color: #334155; }
+  .report-print-summary { display: flex; flex-wrap: wrap; gap: 1mm 5mm; }
+  .report-print-header, .report-print-summary, .report-print-footer { break-inside: avoid; }
+  .report-print-table { width: 100%; border-collapse: collapse; color: #0f172a; }
+  .report-print-table thead { display: table-header-group; }
+  .report-print-table tr { break-inside: avoid; }
+  .report-print-table th, .report-print-table td { border: 0.25mm solid #94a3b8; padding: 1.3mm; text-align: left; }
+  .report-print-table th { color: #172554; font-weight: bold; background: #eef2f7; }
+  .report-print-footer { margin-top: 5mm; }
+  .report-print-signatures { display: flex; justify-content: space-around; text-align: center; margin-top: 3mm; }
+  .report-signature-line { margin-top: 13mm; }
+}
