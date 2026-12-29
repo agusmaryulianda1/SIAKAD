@@ -25,7 +25,7 @@ function Navbar() {
         <div className="hidden items-center gap-8 md:flex">
           {navLinks.map((link) => <a key={link.name} href={link.href} className="text-sm font-semibold text-slate-600 transition hover:text-blue-700">{link.name}</a>)}
         </div>
-        <Link to="/login" className="rounded-lg bg-blue-900 px-5 py-2 text-white transition hover:bg-blue-800">Login</Link>
+        <Link to="/login" className="hidden rounded-lg bg-blue-900 px-5 py-2 text-white transition hover:bg-blue-800 md:block">Login</Link>
         <button type="button" onClick={() => setIsMenuOpen((previous) => !previous)} className="rounded-lg p-2 text-blue-900 hover:bg-slate-100 md:hidden" aria-label={isMenuOpen ? "Tutup menu" : "Buka menu"} aria-expanded={isMenuOpen}>
           {isMenuOpen ? <X size={25} /> : <Menu size={25} />}
         </button>

@@ -4,6 +4,7 @@ import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import AdminLayout from "./layouts/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminActivities from "./pages/admin/AdminActivities";
 import ManajemenSiswa from "./pages/admin/ManajemenSiswa";
 import ManajemenGuru from "./pages/admin/ManajemenGuru";
 import ManajemenKelas from "./pages/admin/ManajemenKelas";
@@ -27,6 +28,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/admin" element={<ProtectedRoute allowedRoles={["admin"]}><AdminLayout /></ProtectedRoute>}>
           <Route index element={<AdminDashboard />} />
+          <Route path="aktivitas" element={<AdminActivities />} />
           <Route path="siswa" element={<ManajemenSiswa />} />
           <Route path="guru" element={<ManajemenGuru />} />
           <Route path="kelas" element={<ManajemenKelas />} />

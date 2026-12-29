@@ -1,4 +1,6 @@
 import { GraduationCap,UserCheck,School,CheckCircle2,Clock,AlertCircle,} from "lucide-react";
+import { adminMenus } from "../../components/admin/adminMenus";
+import MobileMenuGrid from "../../components/shared/navigation/MobileMenuGrid";
 
 const statistics = [
   {
@@ -129,6 +131,8 @@ function AdminDashboard() {
         </p>
       </div>
 
+      <MobileMenuGrid menus={adminMenus.filter((item) => item.path !== "/admin" && item.path !== "/admin/pengaturan")} />
+
       {/* Kartu Statistik */}
       <div className="grid grid-cols-2 gap-2.5 sm:gap-5 xl:grid-cols-3">
         {statistics.map((item) => {
@@ -140,7 +144,7 @@ function AdminDashboard() {
               className={`flex min-w-0 flex-col rounded-xl border p-3 shadow-sm transition hover:-translate-y-1 hover:shadow-md sm:p-5 ${item.cardColor}`}
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="break-words text-xs font-medium leading-tight text-slate-600 sm:text-sm">
+                <p className="wrap-break-words text-xs font-medium leading-tight text-slate-600 sm:text-sm">
                   {item.title}
                 </p>
 
@@ -155,7 +159,7 @@ function AdminDashboard() {
                 {item.value}
               </h3>
 
-              <p className="mt-0.5 break-words text-[11px] leading-tight text-slate-500 sm:mt-1 sm:text-xs">{item.description}</p>
+              <p className="mt-0.5 wrap-break-words text-[11px] leading-tight text-slate-500 sm:mt-1 sm:text-xs">{item.description}</p>
             </div>
           );
         })}
@@ -173,7 +177,7 @@ function AdminDashboard() {
             </p>
           </div>
 
-          <div className="flex h-64 items-end justify-around gap-4 border-b border-slate-200 px-2">
+          <div className="flex h-64 items-end justify-around gap-1 border-b border-slate-200 px-1 lg:gap-4 lg:px-2">
             {weeklyAttendance.map((item) => (
               <div
                 key={item.day}
@@ -252,8 +256,8 @@ function AdminDashboard() {
           </p>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[750px] text-left text-sm">
+        <div tabIndex={0} role="region" aria-label="Tabel aktivitas absensi terbaru" className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700">
+          <table className="w-full min-w-187.5 text-left text-sm">
             <thead className="bg-slate-50 text-slate-600">
               <tr>
                 <th className="px-5 py-4">Nama Siswa</th>
