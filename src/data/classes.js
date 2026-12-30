@@ -6,6 +6,8 @@ export const initialClasses = [
   { id: "class-005", name: "XII TAV 1", gradeLevel: "XII", academicYear: "2026/2027", homeroomTeacherId: null, status: "Nonaktif" },
 ];
 
+export const availableHomeroomTeachers = (teachers, classes, currentClassId = null) => teachers.filter((teacher) => teacher.status === "Aktif" && !classes.some((item) => item.id !== currentClassId && String(item.homeroomTeacherId) === String(teacher.id)));
+
 export const initialClassMemberships = [
   { id: "membership-001", classId: "class-001", studentId: 1, academicYear: "2026/2027", status: "Aktif", startDate: "2026-07-01", endDate: null },
   { id: "membership-002", classId: "class-001", studentId: 2, academicYear: "2026/2027", status: "Aktif", startDate: "2026-07-01", endDate: null },
