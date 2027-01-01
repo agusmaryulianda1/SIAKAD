@@ -38,7 +38,7 @@ function AdminNavbar({ notifications, onRead, onReadAll }) {
           </button>
           {profileOpen && <div className="absolute right-0 top-[calc(100%+0.5rem)] w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
             {[["Pengaturan Akun", "/admin/akun", Settings], ["Aktivitas", "/admin/aktivitas", ListChecks]].map(([label, to, Icon]) => <Link key={to} to={to} onClick={() => { setProfileOpen(false); profileButton.current?.focus(); }} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-700"><Icon size={17} aria-hidden="true" /> {label}</Link>)}
-            <button type="button" onClick={() => { setProfileOpen(false); profileButton.current?.focus(); setConfirmLogout(true); }} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold text-slate-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-700"><LogOut size={17} aria-hidden="true" /> Logout</button>
+            <button type="button" onClick={() => { setProfileOpen(false); profileButton.current?.focus(); setConfirmLogout(true); }} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold text-red-600 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-700"><LogOut size={17} aria-hidden="true" /> Logout</button>
           </div>}
         </div>
       </div>

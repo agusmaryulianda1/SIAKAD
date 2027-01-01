@@ -1,6 +1,9 @@
 import { GraduationCap,UserCheck,School,CheckCircle2,Clock,AlertCircle,} from "lucide-react";
 import { adminMenus } from "../../components/admin/adminMenus";
 import MobileMenuGrid from "../../components/shared/navigation/MobileMenuGrid";
+import { useAuth } from "../../auth/useAuth";
+import { getDemoProfile } from "../../auth/demoAccounts";
+import DashboardWelcome from "../../components/admin/DashboardWelcome";
 
 const statistics = [
   {
@@ -106,6 +109,8 @@ const activities = [
 
 function AdminDashboard() {
   const maxAttendance = Math.max(...weeklyAttendance.map((item) => item.total));
+  const { currentUser } = useAuth();
+  const profile = getDemoProfile(currentUser);
 
   const getStatusStyle = (status) => {
     const styles = {
@@ -121,6 +126,10 @@ function AdminDashboard() {
 
   return (
     <div className="space-y-8">
+      <DashboardWelcome name={profile?.name || "Administrator"} />
+
+      <MobileMenuGrid menus={adminMenus.filter((item) => item.path !== "/admin" && item.path !== "/admin/pengaturan")} />
+
       {/* Judul Dashboard */}
       <div>
         <h2 className="text-2xl font-bold text-blue-950">
@@ -130,8 +139,6 @@ function AdminDashboard() {
           Berikut informasi aktivitas akademik Jurusan TAV.
         </p>
       </div>
-
-      <MobileMenuGrid menus={adminMenus.filter((item) => item.path !== "/admin" && item.path !== "/admin/pengaturan")} />
 
       {/* Kartu Statistik */}
       <div className="grid grid-cols-2 gap-2.5 sm:gap-5 xl:grid-cols-3">
