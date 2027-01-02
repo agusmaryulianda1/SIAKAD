@@ -11,12 +11,27 @@ import ManajemenKelas from "./pages/admin/ManajemenKelas";
 import MataPelajaran from "./pages/admin/MataPelajaran";
 import DataAbsensi from "./pages/admin/DataAbsensi";
 import LaporanAbsensi from "./pages/admin/LaporanAbsensi";
+import UnderDevelopment from "./pages/admin/UnderDevelopment";
+import TataLetakGuru from "./layouts/TataLetakGuru";
+import DashboardGuru from "./pages/guru/DashboardGuru";
+import JadwalMengajar from "./pages/guru/JadwalMengajar";
+import PresensiPembelajaran from "./pages/guru/PresensiPembelajaran";
+import RiwayatAbsensi from "./pages/guru/RiwayatAbsensi";
 
 import PengaturanSistem from "./pages/admin/PengaturanSistem";
 import AccountSettings from "./pages/account/AccountSettings";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import { getDemoProfile } from "./auth/demoAccounts";
 import { useAuth } from "./auth/useAuth";
+import { useAkademik } from "./data/useAkademik";
+
+function GuruAccountSettings() {
+  const { currentUser } = useAuth();
+  const academic = useAkademik();
+  const profile = getDemoProfile(currentUser);
+  const relations = { assignments: academic.assignments, subjects: academic.subjects };
+  return <AccountSettings currentUser={currentUser} profile={profile} relations={relations} />;
+}
 
 
 function App() {
@@ -38,6 +53,15 @@ function App() {
           <Route path="pengaturan" element={<PengaturanSistem />} />
           <Route path="akun" element={<AccountSettings currentUser={currentUser} profile={getDemoProfile(currentUser)} />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
+        </Route>
+        <Route path="/guru" element={<ProtectedRoute allowedRoles={["guru"]}><TataLetakGuru /></ProtectedRoute>}>
+          <Route index element={<DashboardGuru />} />
+          <Route path="jadwal" element={<JadwalMengajar />} />
+          <Route path="presensi" element={<PresensiPembelajaran />} />
+          <Route path="riwayat-absensi" element={<RiwayatAbsensi />} />
+          <Route path="laporan-absensi" element={<UnderDevelopment title="Laporan Absensi" />} />
+          <Route path="akun" element={<GuruAccountSettings />} />
+          <Route path="*" element={<Navigate to="/guru" replace />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

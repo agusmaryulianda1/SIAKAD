@@ -9,7 +9,7 @@ export const initialSystemSettings = {
     email: "",
   },
   academic: { activeAcademicYear: "2026/2027", activeSemester: "Ganjil", startDate: "", endDate: "" },
-  attendance: { lateAfter: "07:15", minimumPercentage: 80, statuses: ["Hadir", "Terlambat", "Izin", "Sakit", "Alpa"] },
+  attendance: { lateAfter: "07:15", lateToleranceMinutes: 15, minimumPercentage: 80, statuses: ["Hadir", "Terlambat", "Izin", "Sakit", "Alpa"] },
   // ponytail: Nilai referensi frontend hingga ada integrasi QR dan autentikasi server.
   qr: { activeDurationSeconds: 30, validitySeconds: 30, refreshIntervalSeconds: 30, requireActiveSession: true, preventDuplicateScan: true },
   security: { minimumPasswordLength: 8, sessionDurationMinutes: 480 },
@@ -43,6 +43,7 @@ export function validateSettings({ identity, academic, attendance, qr, security 
   if (!/^\d{4}\/\d{4}$/.test(year) || Number(year.slice(5)) !== Number(year.slice(0, 4)) + 1) issues.activeAcademicYear = "Gunakan dua tahun berurutan (contoh: 2026/2027).";
   if (academic.startDate && academic.endDate && academic.startDate > academic.endDate) issues.endDate = "Tanggal selesai tidak boleh sebelum tanggal mulai.";
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(attendance.lateAfter)) issues.lateAfter = "Masukkan waktu yang valid.";
+  if (!Number.isSafeInteger(attendance.lateToleranceMinutes) || attendance.lateToleranceMinutes < 0 || attendance.lateToleranceMinutes > 180) issues.lateToleranceMinutes = "Masukkan bilangan bulat dari 0 sampai 180 menit.";
   const minimum = attendance.minimumPercentage;
   if (!Number.isFinite(minimum) || minimum < 0 || minimum > 100) issues.minimumPercentage = "Masukkan angka dari 0 sampai 100.";
   for (const [values, keys] of [[qr, ["activeDurationSeconds", "validitySeconds", "refreshIntervalSeconds"]], [security, ["minimumPasswordLength", "sessionDurationMinutes"]]]) {

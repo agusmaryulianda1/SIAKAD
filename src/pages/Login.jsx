@@ -13,6 +13,7 @@ function Login() {
   const navigate = useNavigate();
 
   if (currentUser?.role === "admin") return <Navigate to="/admin" replace />;
+  if (currentUser?.role === "guru") return <Navigate to="/guru" replace />;
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -29,7 +30,7 @@ function Login() {
       setMessage(result.message);
       return;
     }
-    navigate("/admin", { replace: true });
+    navigate(result.role === "guru" ? "/guru" : "/admin", { replace: true });
   };
 
   return (

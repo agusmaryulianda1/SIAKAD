@@ -22,6 +22,7 @@ export function AuthProvider({ children }) {
     login(identifier, password) {
       const account = findDemoAccountByCredentials(identifier.trim(), password);
       if (!account) return { ok: false, message: "NIP atau password salah." };
+      if (account.profile?.status !== "Aktif") return { ok: false, message: "Akun tidak aktif. Hubungi Administrator." };
       const session = toSession(account);
       try {
         writeDemoSession(session);
@@ -29,7 +30,7 @@ export function AuthProvider({ children }) {
         return { ok: false, message: "Sesi tidak dapat disimpan. Periksa pengaturan browser." };
       }
       setCurrentUser(session);
-      return { ok: true };
+      return { ok: true, role: account.role };
     },
     logout() {
       clearDemoSession();

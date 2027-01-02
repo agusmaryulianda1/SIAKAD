@@ -21,8 +21,15 @@ function getWelcomeState() {
   };
 }
 
-function DashboardWelcome({ name, illustration = "/images/admin.png" }) {
+function DashboardWelcome({
+  name,
+  role = "Administrator",
+  message = "Selamat datang kembali di Sistem Informasi Akademik Teknik Audio Video.",
+  description,
+  illustration = "/images/admin.png",
+}) {
   const [welcome, setWelcome] = useState(getWelcomeState);
+  const [illustrationSrc, setIllustrationSrc] = useState(() => illustration || "/images/admin.png");
 
   useEffect(() => {
     const interval = window.setInterval(() => setWelcome(getWelcomeState()), 60_000);
@@ -35,18 +42,20 @@ function DashboardWelcome({ name, illustration = "/images/admin.png" }) {
       <div aria-hidden="true" className="absolute bottom-16 left-1/2 -z-10 size-32 rounded-full bg-sky-200/10" />
       <div className="relative z-10 min-w-0 max-w-[75%] pr-2 sm:max-w-[68%] md:max-w-[62%]">
         <h3 className="text-xl font-bold leading-tight tracking-tight sm:text-2xl md:text-3xl">
-          {welcome.greeting}, {name || "Administrator"}!
+          {welcome.greeting}, {name || role}!
         </h3>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-blue-50 sm:text-base">
-          Selamat datang kembali di Sistem Informasi Akademik Teknik Audio Video.
+          {message}
         </p>
+        {description && <p className="mt-1 max-w-xl text-sm leading-relaxed text-blue-100">{description}</p>}
         <p className="mt-4 inline-flex items-center gap-2 text-xs font-medium text-blue-100 sm:text-sm">
           <CalendarDays size={16} aria-hidden="true" />
           <span>{welcome.date}</span>
         </p>
       </div>
       <img
-        src={illustration}
+        src={illustrationSrc}
+        onError={() => setIllustrationSrc("/images/admin.png")}
         alt=""
         aria-hidden="true"
         className="absolute bottom-0 right-0 z-0 h-32 w-32 object-contain object-bottom sm:h-40 sm:w-40 md:h-48 md:w-52"

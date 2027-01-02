@@ -1,14 +1,8 @@
 import { useState } from "react";
 import { House, ListChecks, UserRound } from "lucide-react";
 import { Outlet } from "react-router-dom";
-import { initialTeachers } from "../data/teachers";
-import { initialStudents } from "../data/students";
-import { initialClasses, initialClassMemberships } from "../data/classes";
-import { initialSubjects } from "../data/subjects";
-import { initialSubjectAssignments } from "../data/subjectAssignments";
-import { initialAttendance, initialSessions, initialAttendanceHistory } from "../data/attendance";
-import { initialSystemSettings } from "../data/systemSettings";
 import { useAuth } from "../auth/useAuth";
+import { useAkademik } from "../data/useAkademik";
 import AdminSidebar from "../components/admin/AdminSidebar";
 import AdminNavbar from "../components/admin/AdminNavbar";
 import MobileBottomNavigation from "../components/shared/navigation/MobileBottomNavigation";
@@ -23,18 +17,9 @@ const mobileLinks = [
 function AdminLayout() {
   const { currentUser } = useAuth();
   const [notifications, setNotifications] = useState(initialNotifications);
-  const [teachers, setTeachers] = useState(initialTeachers);
-  const [students, setStudents] = useState(initialStudents);
-  const [classes, setClasses] = useState(initialClasses);
-  const [memberships, setMemberships] = useState(initialClassMemberships);
-  const [subjects, setSubjects] = useState(initialSubjects);
-  const [assignments, setAssignments] = useState(initialSubjectAssignments);
-  const [sessions, setSessions] = useState(initialSessions);
-  const [attendance, setAttendance] = useState(initialAttendance);
-  const [attendanceHistory, setAttendanceHistory] = useState(initialAttendanceHistory);
-  const [systemSettings, setSystemSettings] = useState(initialSystemSettings);
+  const academic = useAkademik();
   const userNotifications = notificationsForUser(notifications, currentUser);
-  const adminData = { teachers, setTeachers, students, setStudents, classes, setClasses, memberships, setMemberships, subjects, setSubjects, assignments, setAssignments, sessions, setSessions, attendance, setAttendance, attendanceHistory, setAttendanceHistory, systemSettings, setSystemSettings };
+  const adminData = academic;
   function markRead(id = null) {
     const readAt = new Date().toISOString();
     setNotifications((items) => markNotificationsRead(items, currentUser, readAt, id));

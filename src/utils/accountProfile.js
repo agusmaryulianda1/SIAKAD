@@ -17,7 +17,7 @@ export function accountProfile(currentUser, profile, relations = {}) {
 
   if (role === "guru") {
     const subjects = (relations.assignments || [])
-      .filter((assignment) => assignment.teacherId === profile.id)
+      .filter((assignment) => String(assignment.teacherId) === String(profile.teacherId ?? profile.id))
       .map((assignment) => relations.subjects?.find((subject) => subject.id === assignment.subjectId)?.name)
       .filter(Boolean);
     return { ...common, fields: [["NIP", profile.nip], ["Mata pelajaran", subjects.join(", ") || "Belum ada penugasan"], ["Nomor telepon", profile.phone], ["Email", profile.email]] };

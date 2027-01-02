@@ -9,7 +9,7 @@ const icons = { identity: School, academic: CalendarDays, attendance: ClipboardC
 const fields = {
   identity: [["schoolName", "Nama Sekolah"], ["departmentName", "Nama Jurusan"], ["address", "Alamat Sekolah"], ["phone", "Nomor Telepon", "tel"], ["email", "Email Sekolah", "email"]],
   academic: [["activeAcademicYear", "Tahun Ajaran Aktif", "text", "Contoh: 2026/2027"], ["activeSemester", "Semester Aktif", "select"], ["startDate", "Tanggal Mulai", "date"], ["endDate", "Tanggal Selesai", "date"]],
-  attendance: [["minimumPercentage", "Persentase minimal kehadiran", "number", "0–100%. Dipakai di Laporan Absensi dan ekspor."], ["lateAfter", "Batas waktu keterlambatan", "time", "Referensi saja. Aturan Data Absensi tetap sama."]],
+  attendance: [["minimumPercentage", "Persentase minimal kehadiran", "number", "0–100%. Dipakai di Laporan Absensi dan ekspor."], ["lateAfter", "Batas waktu keterlambatan", "time", "Referensi waktu jadwal. Scan memakai waktu mulai jadwal dan toleransi di bawah."], ["lateToleranceMinutes", "Toleransi keterlambatan (menit)", "number", "Bilangan bulat 0–180. Batas hadir bersifat inklusif."]],
   qr: [["activeDurationSeconds", "Durasi aktif QR (detik)", "number"], ["validitySeconds", "Masa berlaku QR (detik)", "number"], ["refreshIntervalSeconds", "Interval pergantian QR (detik)", "number"]],
   security: [["minimumPasswordLength", "Minimal panjang kata sandi", "number"], ["sessionDurationMinutes", "Durasi sesi login (menit)", "number"]],
 };

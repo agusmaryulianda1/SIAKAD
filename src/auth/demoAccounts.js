@@ -15,6 +15,21 @@ export const demoAccounts = [
       status: "Aktif",
     },
   },
+  {
+    userId: "guru-demo-001",
+    role: "guru",
+    nip: "198705122010011001",
+    password: "GuruTAV123",
+    profileId: "teacher-1",
+    profile: {
+      id: "teacher-1",
+      teacherId: 1,
+      name: "Ahmad Fauzi, S.Pd.",
+      nip: "198705122010011001",
+      position: "Guru Pengampu",
+      status: "Aktif",
+    },
+  },
 ];
 
 export function findDemoAccount(session) {
